@@ -1,6 +1,6 @@
 <?php 
 // nechcu XSS!!!!!!!!!!!!!!!!!!!!!
- function e(string $text): string
+function e(string $text): string
 {
     return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
 }
@@ -50,7 +50,7 @@ $knihy = [
     ],
     [
         'nazev'     => 'Shugo Chara!',
-        'autor'     => 'Peach-Pit'
+        'autor'     => 'Peach-Pit',
         'rok'       => 2006,
         'kategorie' => 'manga',
     ],
@@ -80,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'rok'       => $rokRaw,
         'kategorie' => $kategorie,
     ];
-// validace nazvu jestli neni podezrely
+    // validace nazvu jestli neni podezrely
     $delkaNazvu = mb_strlen($nazev, 'UTF-8');
     if ($delkaNazvu < 2 || $delkaNazvu > 100) {
         $chybyPost[] = 'Podezřelý název knihy?? Musí mít délku 2 až 100 znaků.';
@@ -109,7 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ];
 
         $uspechZprava = 'Kniha byla úspěšně přidána do aktuálního výpisu. (Ale je asi špatná, protože jsem ji nečetla.)';
-$novaKniha = [
+        $novaKniha = [
             'nazev'     => '',
             'autor'     => '',
             'rok'       => '',
@@ -156,170 +156,369 @@ $aktualniSkript = e($_SERVER['PHP_SELF']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Katalog knih</title>
     <style>
-table {
-  font-family: Arial, Helvetica, sans-serif;
-  border-collapse: collapse;
-  width: 100%;
-}
+        * {
+            box-sizing: border-box;
+        }
 
-td, th {
-  border: 1px solid #ddd;
-  padding: 8px;
-}
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffeef4;
+            color: #3d2430;
+            margin: 0;
+            padding: 25px 15px; /*css je full ai tim se netajim*/
+        }
 
-tr:nth-child(even){background-color: #f2f2f2;}
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border: 2px solid #f4a4c0;
+            border-radius: 12px;
+            padding: 25px 30px;
+            box-shadow: 5px 5px 0px #f7c5d8;
+        }
 
-tr:hover {background-color: #ddd;}
+        .hlavicka {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 2px dashed #f7b8d0;
+            padding-bottom: 15px;
+            margin-bottom: 22px;
+        }
 
-th {
-  padding-top: 12px;
-  padding-bottom: 12px;
-  text-align: left;
-  background-color: #ffc0cb;
-  color: white;
-}
-</style>
+        h1 {
+            color: #c93b76;
+            font-size: 1.75rem;
+            margin: 0;
+        }
+
+        .nico-img {
+            width: 95px;
+            height: 95px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid #ff8fb8;
+            background-color: #ffe4ee;
+            flex-shrink: 0;
+        }
+
+        h2 {
+            color: #c93b76;
+            font-size: 1.35rem;
+            margin-top: 32px;
+            margin-bottom: 14px;
+            padding-bottom: 6px;
+            border-bottom: 2px dashed #f7b8d0;
+        }
+
+        .sekce-form {
+            background-color: #fff7fa;
+            border: 1px solid #f6c2d6;
+            border-radius: 8px;
+            padding: 16px 18px;
+            margin-bottom: 22px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: flex-end;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1 1 180px;
+        }
+
+        .field label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #7d3554;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            height: 36px;
+            padding: 6px 10px;
+            border: 1px solid #e89ab8;
+            border-radius: 6px;
+            background-color: #ffffff;
+            color: #3d2430;
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #d94682;
+            box-shadow: 0 0 0 2px #ffd6e6;
+        }
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button {
+            height: 36px;
+            padding: 0 18px;
+            background-color: #ff7eb3;
+            color: #ffffff;
+            border: 1px solid #e65c94;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #f2639d;
+        }
+
+        .reset-link {
+            display: inline-flex;
+            align-items: center;
+            height: 36px;
+            padding: 0 12px;
+            color: #b8376c;
+            background-color: #ffe3ee;
+            border: 1px solid #f2b1ca;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .reset-link:hover {
+            background-color: #ffd1e3;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 10px;
+            background-color: #ffffff;
+        }
+
+        td, th {
+            border: 1px solid #f4c6d7;
+            padding: 10px 12px;
+        }
+
+        th {
+            padding-top: 12px;
+            padding-bottom: 12px;
+            text-align: left;
+            background-color: #ff8fb8;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background-color: #fff5f9;
+        }
+
+        tr:hover {
+            background-color: #ffe3ee;
+        }
+
+        .alert-error {
+            background-color: #ffe6ec;
+            border: 1px solid #f09bb0;
+            border-left: 4px solid #d9386a;
+            color: #8f1d42;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .alert-error ul {
+            margin: 5px 0 0 18px;
+            padding: 0;
+        }
+
+        .alert-success {
+            background-color: #e9f9f0;
+            border: 1px solid #9fd9b8;
+            border-left: 4px solid #3ea36b;
+            color: #1f633e;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .prazdno {
+            padding: 14px;
+            background-color: #fff5f9;
+            border: 1px dashed #e89ab8;
+            border-radius: 6px;
+            color: #8f3b5e;
+        }
+    </style>
 </head>
 <body>
-    <h1>Katalog knih (akorát jsou to věci co jsem JÁ Četla)</h1>
-    <form method="get" action="<?= $aktualniSkript ?>">
-    <div class="form-row">
-        <div class="field">
-            <label for="hledat">Hledat (název nebo autor)</label>
-            <input
-                type="text"
-                id="hledat"
-                name="hledat"
-                maxlength="100"
-                placeholder="Např. Murakami"
-                value="<?= e($hledat) ?>"
-            >
-        </div>
-
-        <div class="field">
-            <label for="filtr-kategorie">Kategorie</label>
-            <select id="filtr-kategorie" name="kategorie">
-                <option value="">-- Všechny kategorie --</option>
-                <?php foreach ($povoleneKategorie as $kat): ?>
-                    <option value="<?= e($kat) ?>" <?= $vybranaKategorie === $kat ? 'selected' : '' ?>>
-                        <?= e($kat) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-
-        <div>
-            <button type="submit">Filtrovat</button>
-            <a class="reset-link" href="<?= $aktualniSkript ?>">Zrušit filtr</a>
-        </div>
+<div class="container">
+    <div class="hlavicka">
+        <h1>Katalog knih (akorát jsou to věci co jsem JÁ Četla)</h1>
     </div>
+
+    <div class="sekce-form">
+        <form method="get" action="<?= $aktualniSkript ?>">
+            <div class="form-row">
+                <div class="field">
+                    <label for="hledat">Hledat (název nebo autor)</label>
+                    <input
+                        type="text"
+                        id="hledat"
+                        name="hledat"
+                        maxlength="100"
+                        placeholder="Např. Murakami"
+                        value="<?= e($hledat) ?>"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="filtr-kategorie">Kategorie</label>
+                    <select id="filtr-kategorie" name="kategorie">
+                        <option value="">-- Všechny kategorie --</option>
+                        <?php foreach ($povoleneKategorie as $kat): ?>
+                            <option value="<?= e($kat) ?>" <?= $vybranaKategorie === $kat ? 'selected' : '' ?>>
+                                <?= e($kat) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit">Filtrovat</button>
+                    <a class="reset-link" href="<?= $aktualniSkript ?>">Zrušit filtr</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
     <?php if (!empty($chybyGet)): ?>
-    <div class="alert-error">
-        <ul>
-            <?php foreach ($chybyGet as $chyba): ?>
-                <li><?= e($chyba) ?></li>
-            <?php endforeach; ?>
-        </ul>
-    </div>
-<?php endif; ?>
-<?php if (empty($filtrovaneKnihy)): ?>
-    <p>Zadaným podmínkám neodpovídá žádná kniha. Fuj??</p>
-<?php else: ?>
-    <table>
-        <thead>
-            <tr>
-                <th>Název</th>
-                <th>Autor</th>
-                <th>Rok vydání</th>
-                <th>Kategorie</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($filtrovaneKnihy as $kniha): ?>
-                <tr>
-                    <td><?= e($kniha['nazev']) ?></td>
-                    <td><?= e($kniha['autor']) ?></td>
-                    <td><?= (int) $kniha['rok'] ?></td>
-                    <td><?= e($kniha['kategorie']) ?></td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-<?php endif; ?>
-</form>
-<h2>Přidat novou knihu</h2>
-
-<?php if ($uspechZprava !== ''): ?>
-    <div class="alert-success"><?= e($uspechZprava) ?></div>
-<?php endif; ?>
-
-<?php if (!empty($chybyPost)): ?>
-    <div class="alert-error">
-        <strong>Formulář obsahuje chyby:</strong>
-        <ul>
-            <?php foreach ($chybyPost as $chyba): ?>
-                <li><?= e($chyba) ?></li>
-            <?php endforeach; ?>
-        </ul>
-    </div>
-<?php endif; ?>
-<form method="post" action="<?= $aktualniSkript ?>">
-    <div class="form-row">
-        <div class="field">
-            <label for="nazev">Název knihy *</label>
-            <input
-                type="text"
-                id="nazev"
-                name="nazev"
-                required
-                minlength="2"
-                maxlength="100"
-                value="<?= e($novaKniha['nazev']) ?>"
-            >
-        </div>
-
-        <div class="field">
-            <label for="autor">Autor *</label>
-            <input
-                type="text"
-                id="autor"
-                name="autor"
-                required
-                minlength="2"
-                maxlength="80"
-                value="<?= e($novaKniha['autor']) ?>"
-            >
-        </div>
-
-        <div class="field">
-            <label for="rok">Rok vydání *</label>
-            <input
-                type="number"
-                id="rok"
-                name="rok"
-                required
-                min="1450"
-                max="<?= $aktualniRok ?>"
-                value="<?= e($novaKniha['rok']) ?>"
-            >
-        </div>
-
-        <div class="field">
-            <label for="nova-kategorie">Kategorie *</label>
-            <select id="nova-kategorie" name="kategorie" required>
-                <option value="">-- Vyberte kategorii --</option>
-                <?php foreach ($povoleneKategorie as $kat): ?>
-                    <option value="<?= e($kat) ?>" <?= $novaKniha['kategorie'] === $kat ? 'selected' : '' ?>>
-                        <?= e($kat) ?>
-                    </option>
+        <div class="alert-error">
+            <ul>
+                <?php foreach ($chybyGet as $chyba): ?>
+                    <li><?= e($chyba) ?></li>
                 <?php endforeach; ?>
-            </select>
+            </ul>
         </div>
+    <?php endif; ?>
 
-        <div>
-            <button type="submit">Přidat knihu</button>
+    <?php if (empty($filtrovaneKnihy)): ?>
+        <p class="prazdno">Zadaným podmínkám neodpovídá žádná kniha. Fuj??</p>
+    <?php else: ?>
+        <table>
+            <thead>
+                <tr>
+                    <th>Název</th>
+                    <th>Autor</th>
+                    <th>Rok vydání</th>
+                    <th>Kategorie</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($filtrovaneKnihy as $kniha): ?>
+                    <tr>
+                        <td><?= e($kniha['nazev']) ?></td>
+                        <td><?= e($kniha['autor']) ?></td>
+                        <td><?= (int) $kniha['rok'] ?></td>
+                        <td><?= e($kniha['kategorie']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php endif; ?>
+
+    <h2>Přidat novou knihu</h2>
+
+    <?php if ($uspechZprava !== ''): ?>
+        <div class="alert-success"><?= e($uspechZprava) ?></div>
+    <?php endif; ?>
+
+    <?php if (!empty($chybyPost)): ?>
+        <div class="alert-error">
+            <strong>Formulář obsahuje chyby:</strong>
+            <ul>
+                <?php foreach ($chybyPost as $chyba): ?>
+                    <li><?= e($chyba) ?></li>
+                <?php endforeach; ?>
+            </ul>
         </div>
+    <?php endif; ?>
+
+    <div class="sekce-form">
+        <form method="post" action="<?= $aktualniSkript ?>">
+            <div class="form-row">
+                <div class="field">
+                    <label for="nazev">Název knihy *</label>
+                    <input
+                        type="text"
+                        id="nazev"
+                        name="nazev"
+                        required
+                        minlength="2"
+                        maxlength="100"
+                        value="<?= e($novaKniha['nazev']) ?>"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="autor">Autor *</label>
+                    <input
+                        type="text"
+                        id="autor"
+                        name="autor"
+                        required
+                        minlength="2"
+                        maxlength="80"
+                        value="<?= e($novaKniha['autor']) ?>"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="rok">Rok vydání *</label>
+                    <input
+                        type="number"
+                        id="rok"
+                        name="rok"
+                        required
+                        min="1450"
+                        max="<?= $aktualniRok ?>"
+                        value="<?= e($novaKniha['rok']) ?>"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="nova-kategorie">Kategorie *</label>
+                    <select id="nova-kategorie" name="kategorie" required>
+                        <option value="">-- Vyberte kategorii --</option>
+                        <?php foreach ($povoleneKategorie as $kat): ?>
+                            <option value="<?= e($kat) ?>" <?= $novaKniha['kategorie'] === $kat ? 'selected' : '' ?>>
+                                <?= e($kat) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit">Přidat knihu</button>
+                </div>
+            </div>
+        </form>
     </div>
-</form>
+</div>
 </body>
 </html>
